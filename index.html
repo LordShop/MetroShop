@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>LordShop — Оружейный магазин метро</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Roboto', 'Poppins', system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0a0f1a 0%, #0c111e 100%);
+            color: #eef2ff;
+            padding: 24px 20px 40px;
+        }
+
+        .app {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .shop-header {
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(8px);
+            border-radius: 2.5rem;
+            padding: 1.2rem 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFD966, #FFB347);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 2px;
+            display: inline-block;
+            text-shadow: 0 0 8px rgba(255,200,0,0.3);
+        }
+
+        .greeting {
+            font-size: 1rem;
+            background: #1e2a3a70;
+            display: inline-block;
+            margin-left: 1rem;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-weight: 400;
+            backdrop-filter: blur(4px);
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 32px;
+            border-bottom: 1px solid #2d3a4e;
+            padding-bottom: 8px;
+        }
+
+        .tab-btn {
+            background: rgba(20, 30, 45, 0.8);
+            border: none;
+            color: #ccddee;
+            font-size: 1.2rem;
+            font-weight: 600;
+            padding: 10px 28px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            backdrop-filter: blur(4px);
+        }
+
+        .tab-btn.active {
+            background: #ffb347;
+            color: #0a0f1a;
+            box-shadow: 0 0 12px #ffb347aa;
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: #2e415b;
+            color: white;
+        }
+
+        .tab-pane {
+            display: none;
+            animation: fade 0.25s ease;
+        }
+
+        .tab-pane.active-pane {
+            display: block;
+        }
+
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(6px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        .goods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .product-card {
+            background: #0f172ad9;
+            backdrop-filter: blur(4px);
+            border-radius: 28px;
+            padding: 16px 18px;
+            border: 1px solid #2d3a4e;
+            transition: 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .product-card:hover {
+            border-color: #ffb34780;
+            transform: translateY(-3px);
+            background: #131e2c;
+        }
+
+        .prod-name {
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .prod-price {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #FFD966;
+        }
+
+        .prod-price small {
+            font-size: 0.85rem;
+            font-weight: normal;
+            color: #aabbdd;
+        }
+
+        .add-to-cart {
+            background: #2a3e55;
+            border: none;
+            color: white;
+            padding: 8px 0;
+            border-radius: 60px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 8px;
+        }
+
+        .add-to-cart:hover {
+            background: #ff9f2e;
+            color: #0a0f1a;
+        }
+
+        .cart-items {
+            background: #0b1320aa;
+            border-radius: 32px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #253141;
+            padding: 12px 0;
+            flex-wrap: wrap;
+        }
+
+        .cart-item-info {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: baseline;
+        }
+
+        .remove-item {
+            background: #a12a2a;
+            border: none;
+            color: white;
+            border-radius: 30px;
+            padding: 4px 12px;
+            cursor: pointer;
+            font-size: 0.7rem;
+        }
+
+        .buy-btn {
+            background: #2e7d32;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 14px 28px;
+            border-radius: 60px;
+            border: none;
+            color: white;
+            margin-top: 20px;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+        }
+
+        .buy-btn:hover {
+            background: #1b5e20;
+            transform: scale(0.98);
+        }
+
+        .total-price {
+            font-size: 1.8rem;
+            text-align: right;
+            margin-top: 16px;
+            font-weight: bold;
+        }
+
+        .profile-card {
+            background: #0f172a;
+            border-radius: 2rem;
+            padding: 2rem;
+            max-width: 500px;
+            margin-top: 20px;
+        }
+
+        .profile-name-area {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        #profileName {
+            font-size: 2rem;
+            font-weight: 700;
+            background: #1e2a3a;
+            padding: 8px 20px;
+            border-radius: 60px;
+        }
+
+        .edit-name-btn {
+            background: #ffb347;
+            border: none;
+            font-size: 1.4rem;
+            padding: 6px 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .name-input-group {
+            display: flex;
+            gap: 12px;
+            margin: 16px 0;
+            flex-wrap: wrap;
+        }
+
+        #newNameInput {
+            background: #0a0f1a;
+            border: 1px solid #ffb347;
+            padding: 10px 18px;
+            border-radius: 60px;
+            color: white;
+            flex: 1;
+        }
+
+        .save-name-btn {
+            background: #2a4b7c;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+        }
+
+        .name-feedback {
+            color: #ffaa66;
+            margin-top: 8px;
+        }
+
+        hr {
+            border-color: #253141;
+            margin: 20px 0;
+        }
+
+        .section-sub {
+            font-size: 1rem;
+            margin-bottom: 12px;
+            color: #bbccff;
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="shop-header">
+        <span class="title">LORD SHOP</span>
+        <span class="greeting">⚡ Приветствую, сталкер! Выбирай экипировку для глубин метро ⚡</span>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="weapons">🔫 Оружие</button>
+        <button class="tab-btn" data-tab="goldweapons">✨ Оружие (Золото)</button>
+        <button class="tab-btn" data-tab="armor">🛡️ Броня</button>
+        <button class="tab-btn" data-tab="goldarmor">👑 Броня (Золото)</button>
+        <button class="tab-btn" data-tab="cart">🛒 Корзина</button>
+        <button class="tab-btn" data-tab="profile">👤 Профиль</button>
+    </div>
+
+    <div id="weapons" class="tab-pane active-pane">
+        <div class="section-sub">🔥 Стандартное вооружение (цены в рублях)</div>
+        <div class="goods-grid" id="weaponsGrid"></div>
+        <div class="section-sub" style="margin-top: 12px;">🔧 Позже оружие будет пополняться</div>
+    </div>
+
+    <div id="goldweapons" class="tab-pane">
+        <div class="section-sub">🌟 Золотая серия — улучшенные модификации</div>
+        <div class="goods-grid" id="goldWeaponsGrid"></div>
+    </div>
+
+    <div id="armor" class="tab-pane">
+        <div class="goods-grid" id="armorGrid"></div>
+    </div>
+
+    <div id="goldarmor" class="tab-pane">
+        <div class="section-sub">🏆 Золотая броня (усиленные параметры)</div>
+        <div class="goods-grid" id="goldArmorGrid"></div>
+    </div>
+
+    <div id="cart" class="tab-pane">
+        <div class="cart-items">
+            <h2>📦 Ваша корзина</h2>
+            <div id="cartList"></div>
+            <div class="total-price" id="cartTotal">Итого: 0 ₽</div>
+            <button class="buy-btn" id="checkoutBtn">💸 КУПИТЬ ВСЁ</button>
+        </div>
+    </div>
+
+    <div id="profile" class="tab-pane">
+        <div class="profile-card">
+            <div class="profile-name-area">
+                <span id="profileName">Name</span>
+                <button class="edit-name-btn" id="editNameBtn">✏️</button>
+            </div>
+            <div id="nameEditor" style="display: none;">
+                <div class="name-input-group">
+                    <input type="text" id="newNameInput" placeholder="Введите новое имя" maxlength="20">
+                    <button class="save-name-btn" id="confirmNameBtn">Сохранить</button>
+                </div>
+                <div id="nameFeedback" class="name-feedback"></div>
+            </div>
+            <hr>
+            <p>⭐ Ваш ID в системе: <strong id="userIdDisplay">---</strong></p>
+            <p>📅 Дата регистрации: <span id="regDate"></span></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- ТОВАРЫ ----------
+    const weaponsList = [
+        { name: "Mk14", price: 12, id: "mk14_std" },
+        { name: "Mk14 (Кб)", price: 15, id: "mk14_kb" },
+        { name: "Mk14 (Ст)", price: 18, id: "mk14_st" },
+        { name: "Mk12", price: 10, id: "mk12_std" },
+        { name: "Mk12 (Кб)", price: 13, id: "mk12_kb" },
+        { name: "Mk12 (Ст)", price: 16, id: "mk12_st" },
+        { name: "Js9", price: 10, id: "js9_std" },
+        { name: "Js9 (Кб)", price: 14, id: "js9_kb" },
+        { name: "Js9 (Ст)", price: 17, id: "js9_st" },
+        { name: "Mg3", price: 16, id: "mg3_std" },
+        { name: "Mg3 (Кб)", price: 20, id: "mg3_kb" },
+        { name: "Mg3 (Ст)", price: 24, id: "mg3_st" },
+        { name: "AMR", price: 9, id: "amr_std" },
+        { name: "AMR (Кб)", price: 12, id: "amr_kb" },
+        { name: "AMR (Ст)", price: 16, id: "amr_st" },
+        { name: "M762", price: 6, id: "m762_std" },
+        { name: "M762 (Кб)", price: 9, id: "m762_kb" },
+        { name: "M762 (Ст)", price: 12, id: "m762_st" }
+    ];
+
+    const goldWeaponsList = [
+        { name: "Mk14 (Вк)", price: 20, id: "g_mk14_vk" },
+        { name: "Mk14 (Кб)", price: 26, id: "g_mk14_kb" },
+        { name: "Mk14 (Ст)", price: 34, id: "g_mk14_st" },
+        { name: "Mk12 (Вк)", price: 14, id: "g_mk12_vk" },
+        { name: "Mk12 (Кб)", price: 17, id: "g_mk12_kb" },
+        { name: "Mk12 (Ст)", price: 20, id: "g_mk12_st" },
+        { name: "Js9 (Вк)", price: 18, id: "g_js9_vk" },
+        { name: "Js9 (Кб)", price: 20, id: "g_js9_kb" },
+        { name: "Js9 (Ст)", price: 23, id: "g_js9_st" },
+        { name: "AMR (Вк)", price: 16, id: "g_amr_vk" },
+        { name: "AMR (Кб)", price: 18, id: "g_amr_kb" },
+        { name: "AMR (Ст)", price: 21, id: "g_amr_st" },
+        { name: "Mg3 (Вк)", price: 20, id: "g_mg3_vk" },
+        { name: "Mg3 (Кб)", price: 26, id: "g_mg3_kb" },
+        { name: "Mg3 (Ст)", price: 36, id: "g_mg3_st" },
+        { name: "M762 (Вк)", price: 11, id: "g_m762_vk" },
+        { name: "M762 (Кб)", price: 13, id: "g_m762_kb" },
+        { name: "M762 (Ст)", price: 15, id: "g_m762_st" }
+    ];
+
+    const armorList = [
+        { name: "6 шлем", price: 4, id: "helm6" },
+        { name: "6 шлем КБ", price: 7, id: "helm6_kb" },
+        { name: "6 шлем СТ", price: 9, id: "helm6_st" },
+        { name: "6 Броня", price: 4, id: "armor6" },
+        { name: "6 Броня Кб", price: 7, id: "armor6_kb" },
+        { name: "6 Броня Ст", price: 9, id: "armor6_st" },
+        { name: "6 Рюкзак", price: 3, id: "backpack6" }
+    ];
+
+    const goldArmorList = [
+        { name: "6 Шлем (Зол)", price: 8, id: "gold_helm_1" },
+        { name: "6 Шлем (Зол) +", price: 10, id: "gold_helm_2" },
+        { name: "6 Шлем (Зол) ++", price: 14, id: "gold_helm_3" },
+        { name: "6 Броня (Зол)", price: 8, id: "gold_armor_1" },
+        { name: "6 Броня (Зол) +", price: 10, id: "gold_armor_2" },
+        { name: "6 Броня Ст (Зол)", price: 14, id: "gold_armor_3" },
+        { name: "6 Рюкзак (Зол)", price: 7, id: "gold_backpack" }
+    ];
+
+    let cart = [];
+
+    function saveCartToLocal() {
+        localStorage.setItem("lordshop_cart", JSON.stringify(cart));
+    }
+
+    function loadCart() {
+        const saved = localStorage.getItem("lordshop_cart");
+        if(saved) {
+            try{
+                cart = JSON.parse(saved);
+            }catch(e){ cart = []; }
+        } else cart = [];
+        renderCart();
+    }
+
+    function addToCart(itemName, price) {
+        cart.push({ name: itemName, price: price, id: Date.now() + "-" + Math.random() });
+        saveCartToLocal();
+        renderCart();
+        showToast(`➕ ${itemName} добавлен в корзину`);
+    }
+
+    function showToast(msg) {
+        let toast = document.createElement('div');
+        toast.innerText = msg;
+        toast.style.position = 'fixed';
+        toast.style.bottom = '20px';
+        toast.style.left = '20px';
+        toast.style.backgroundColor = '#2e7d32';
+        toast.style.color = 'white';
+        toast.style.padding = '10px 20px';
+        toast.style.borderRadius = '60px';
+        toast.style.zIndex = '999';
+        toast.style.fontWeight = 'bold';
+        toast.style.boxShadow = '0 0 12px black';
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 1800);
+    }
+
+    function renderCart() {
+        const cartContainer = document.getElementById('cartList');
+        if(!cartContainer) return;
+        if(cart.length === 0) {
+            cartContainer.innerHTML = '<div style="padding: 20px; text-align:center;">🧺 Корзина пуста. Добавьте товары из вкладок</div>';
+            document.getElementById('cartTotal').innerText = 'Итого: 0 ₽';
+            return;
+        }
+        let total = 0;
+        let html = '';
+        cart.forEach((item, idx) => {
+            total += item.price;
+            html += `
+                <div class="cart-item">
+                    <div class="cart-item-info">
+                        <strong>${escapeHtml(item.name)}</strong> — ${item.price} ₽
+                    </div>
+                    <button class="remove-item" data-index="${idx}">🗑️ Удалить</button>
+                </div>
+            `;
+        });
+        cartContainer.innerHTML = html;
+        document.getElementById('cartTotal').innerHTML = `Итого: ${total} ₽`;
+        document.querySelectorAll('.remove-item').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = parseInt(btn.dataset.index);
+                if(!isNaN(idx)) {
+                    cart.splice(idx,1);
+                    saveCartToLocal();
+                    renderCart();
+                    showToast('❌ Товар убран из корзины');
+                }
+            });
+        });
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function generatePurchaseId() {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+        let rand = '';
+        for(let i=0; i<8; i++) rand += chars[Math.floor(Math.random() * chars.length)];
+        return `#Buy${rand}`;
+    }
+
+    function checkout() {
+        if(cart.length === 0) {
+            alert("Корзина пуста! Добавьте товары.");
+            return;
+        }
+        const totalSum = cart.reduce((sum, i) => sum + i.price, 0);
+        const purchaseId = generatePurchaseId();
+        const cardNumber = "2202 2082 6999 5156";
+        const receiverName = "Данил Алексеевич З.";
+        const bankName = "Сбер Банк";
+        let itemsList = cart.map(i => i.name).join(", ");
+        
+        const instruction = `🧾 ИНСТРУКЦИЯ ОПЛАТЫ:\n\n🏦 Банк получателя: ${bankName}\n💳 Номер карты: ${cardNumber}\n👤 Получатель: ${receiverName}\n🔑 ID покупки: ${purchaseId}\n💰 Сумма к оплате: ${totalSum} ₽\n📦 Товары: ${itemsList}\n\n❗ Чтобы получить товар, переведите ровно ${totalSum} ₽ на карту ${cardNumber} (${bankName}, получатель ${receiverName}) и в комментарии к переводу ОБЯЗАТЕЛЬНО укажите ID покупки: ${purchaseId}\n\n✅ После проверки платежа вы получите товары в течение 30 минут. Спасибо за покупку в LordShop!`;
+        
+        navigator.clipboard.writeText(`${bankName}\n${cardNumber}\nПолучатель: ${receiverName}\nID покупки: ${purchaseId}\nСумма: ${totalSum}₽`).catch(()=>{});
+        alert(`💰 Оформление заказа!\n\n${instruction}\n\n(Реквизиты и ID покупки скопированы в буфер обмена)`);
+        
+        cart = [];
+        saveCartToLocal();
+        renderCart();
+        showToast('✅ Корзина очищена. Ждём подтверждение оплаты!');
+    }
+
+    function renderProductGrid(containerId, itemsArray) {
+        const container = document.getElementById(containerId);
+        if(!container) return;
+        container.innerHTML = '';
+        itemsArray.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.innerHTML = `
+                <div class="prod-name">${escapeHtml(item.name)}</div>
+                <div class="prod-price">${item.price} <small>₽</small></div>
+                <button class="add-to-cart" data-name="${escapeHtml(item.name)}" data-price="${item.price}">➕ В корзину</button>
+            `;
+            container.appendChild(card);
+        });
+        container.querySelectorAll('.add-to-cart').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const name = btn.getAttribute('data-name');
+                const price = parseInt(btn.getAttribute('data-price'));
+                addToCart(name, price);
+            });
+        });
+    }
+
+    // ПРОФИЛЬ
+    let currentUsername = "Name";
+    const takenNames = ["Name", "Admin", "Lord", "Stalker", "Pepa"];
+    function isNameTaken(name) {
+        if(name.trim() === "") return true;
+        return takenNames.some(taken => taken.toLowerCase() === name.trim().toLowerCase());
+    }
+
+    function updateProfileUI() {
+        const profileSpan = document.getElementById('profileName');
+        if(profileSpan) profileSpan.innerText = currentUsername;
+        localStorage.setItem("lordshop_username", currentUsername);
+    }
+
+    function saveNewUsername(newName) {
+        const trimmed = newName.trim();
+        if(trimmed === "") return { success: false, msg: "Имя не может быть пустым" };
+        if(isNameTaken(trimmed)) {
+            return { success: false, msg: "Имя занято, придумайте другое имя" };
+        }
+        if(!takenNames.includes(trimmed)) takenNames.push(trimmed);
+        currentUsername = trimmed;
+        updateProfileUI();
+        return { success: true, msg: "Имя успешно изменено!" };
+    }
+
+    function initProfile() {
+        const savedName = localStorage.getItem("lordshop_username");
+        if(savedName && !isNameTaken(savedName)) {
+            currentUsername = savedName;
+            if(!takenNames.includes(currentUsername)) takenNames.push(currentUsername);
+        } else if(savedName && isNameTaken(savedName)) {
+            currentUsername = "Name";
+        } else {
+            currentUsername = "Name";
+        }
+        updateProfileUI();
+        document.getElementById('userIdDisplay').innerText = `UID-${Math.floor(Math.random()*9000+1000)}`;
+        const date = new Date();
+        document.getElementById('regDate').innerText = date.toLocaleDateString('ru-RU');
+        
+        const editBtn = document.getElementById('editNameBtn');
+        const editorDiv = document.getElementById('nameEditor');
+        const confirmBtn = document.getElementById('confirmNameBtn');
+        const newNameInput = document.getElementById('newNameInput');
+        const feedbackSpan = document.getElementById('nameFeedback');
+        
+        // Удаляем старые обработчики, чтобы не дублировать
+        const newEditBtn = editBtn.cloneNode(true);
+        editBtn.parentNode.replaceChild(newEditBtn, editBtn);
+        const newConfirmBtn = confirmBtn.cloneNode(true);
+        confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
+        
+        newEditBtn.addEventListener('click', () => {
+            editorDiv.style.display = 'block';
+            newNameInput.value = currentUsername === "Name" ? "" : currentUsername;
+            feedbackSpan.innerText = "";
+        });
+        newConfirmBtn.addEventListener('click', () => {
+            const newVal = newNameInput.value;
+            const result = saveNewUsername(newVal);
+            feedbackSpan.innerText = result.msg;
+            if(result.success) {
+                editorDiv.style.display = 'none';
+                showToast(`✅ Имя изменено на ${currentUsername}`);
+            }
+        });
+    }
+
+    function initTabs() {
+        const btns = document.querySelectorAll('.tab-btn');
+        const panes = document.querySelectorAll('.tab-pane');
+        btns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.getAttribute('data-tab');
+                btns.forEach(b => b.classList.remove('active'));
+                panes.forEach(p => p.classList.remove('active-pane'));
+                btn.classList.add('active');
+                const activePane = document.getElementById(tabId);
+                if(activePane) activePane.classList.add('active-pane');
+                if(tabId === 'cart') renderCart();
+                if(tabId === 'profile') initProfile();
+            });
+        });
+    }
+
+    function renderAllGoods() {
+        renderProductGrid('weaponsGrid', weaponsList);
+        renderProductGrid('goldWeaponsGrid', goldWeaponsList);
+        renderProductGrid('armorGrid', armorList);
+        renderProductGrid('goldArmorGrid', goldArmorList);
+    }
+
+    function init() {
+        loadCart();
+        renderAllGoods();
+        initTabs();
+        initProfile();
+        const buyBtn = document.getElementById('checkoutBtn');
+        if(buyBtn) buyBtn.addEventListener('click', checkout);
+        renderCart();
+    }
+
+    init();
+</script>
+</body>
+</html>
